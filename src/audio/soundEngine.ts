@@ -1,11 +1,19 @@
-// Procedural Web Audio API sound effects + Thai SpeechSynthesis TTS
-// Works 100% offline with zero broken external audio links!
+// Procedural Web Audio API sound effects + Embedded Thai MP3 Voice + Web Speech TTS fallback
+// Plays crisp Thai teacher audio on EVERY device (even Windows PCs & tablets without th-TH OS voices!)
 
 import type { AudioSettings } from '../types';
+import audioManifestRaw from './audioManifest.json';
+
+const AUDIO_MANIFEST = audioManifestRaw as Record<string, string>;
 
 let audioCtx: AudioContext | null = null;
 let bgmTimer: number | null = null;
 let bgmStep = 0;
+
+// Shared single HTMLAudioElement (unlocking once on iPad/Android lets auto-read play seamlessly!)
+let sharedAudio: HTMLAudioElement | null = null;
+let audioUnlocked = false;
+let ttsTimer: number | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -18,6 +26,51 @@ function getCtx(): AudioContext | null {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
+}
+
+function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === 'undefined') return null;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+    sharedAudio.preload = 'auto';
+  }
+  return sharedAudio;
+}
+
+export function unlockAudio() {
+  getCtx();
+  if (audioUnlocked || typeof window === 'undefined') return;
+  audioUnlocked = true;
+  // Unlock HTMLAudioElement with a silent 1-frame WAV data URI
+  const a = getSharedAudio();
+  if (a) {
+    try {
+      a.src =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      a.volume = 0;
+      const p = a.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          a.pause();
+          a.volume = 1;
+        }).catch(() => {
+          a.volume = 1;
+        });
+      } else {
+        a.volume = 1;
+      }
+    } catch {
+      a.volume = 1;
+    }
+  }
+  // Prime voices list
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.getVoices();
+    } catch {
+      // ignore
+    }
+  }
 }
 
 function playTone(
@@ -60,7 +113,6 @@ export function playPop(enabled = true) {
 export function playCorrect(enabled = true, streak = 1) {
   if (!enabled) return;
   const boost = Math.min(streak - 1, 5) * 35;
-  // Bright joyful marimba-like rising triad
   playTone(523.25 + boost, 0.18, 'triangle', 0.16, 0);
   playTone(659.25 + boost, 0.2, 'triangle', 0.16, 0.09);
   playTone(783.99 + boost, 0.28, 'sine', 0.18, 0.18);
@@ -71,7 +123,6 @@ export function playCorrect(enabled = true, streak = 1) {
 
 export function playWrong(enabled = true) {
   if (!enabled) return;
-  // Gentle, encouraging wooden boop — never scary or harsh
   playTone(320, 0.16, 'sine', 0.12, 0, 260);
   playTone(255, 0.22, 'sine', 0.1, 0.13, 215);
 }
@@ -100,7 +151,7 @@ export function playStickerUnlock(enabled = true) {
   });
 }
 
-// Gentle music-box lullaby-style bright melody loop (C major pentatonic)
+// Gentle music-box bright melody loop (C major pentatonic)
 const BGM_MELODY = [
   523.25, 659.25, 783.99, 659.25,
   587.33, 659.25, 783.99, 0,
@@ -131,26 +182,37 @@ export function setBgmPlaying(playing: boolean) {
   }, 460);
 }
 
-// Thai TTS via Web Speech API
+// Thai TTS normalization (must match extract_tts.cjs & generate_audio.py!)
+export function cleanTtsText(text: string): string {
+  return (text || '')
+    .replace(/\.{2,}/g, ' อะไรเอ่ย ')
+    .replace(/_{2,}/g, ' อะไรเอ่ย ')
+    .replace(/—/g, ' ')
+    .trim();
+}
+
 let cachedThaiVoice: SpeechSynthesisVoice | null = null;
-let voicesLoaded = false;
 
 function findThaiVoice(): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
-  if (voices.length > 0) voicesLoaded = true;
   const thVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('th'));
   if (thVoices.length === 0) return null;
-  // Prefer Google / Premwadee / Pattara / Narisa / natural female-sounding Thai voices
   const preferred = thVoices.find((v) =>
     /google|premwadee|achara|niwat|kanya|natural|online/i.test(v.name)
   );
   return preferred || thVoices[0];
 }
 
-export function getThaiVoiceStatus(): { supported: boolean; hasThaiVoice: boolean; voiceName: string } {
+export function getThaiVoiceStatus(): {
+  supported: boolean;
+  hasThaiVoice: boolean;
+  voiceName: string;
+  embeddedCount: number;
+} {
+  const embeddedCount = Object.keys(AUDIO_MANIFEST).length;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    return { supported: false, hasThaiVoice: false, voiceName: '' };
+    return { supported: embeddedCount > 0, hasThaiVoice: false, voiceName: '', embeddedCount };
   }
   const v = cachedThaiVoice || findThaiVoice();
   if (v) cachedThaiVoice = v;
@@ -158,6 +220,7 @@ export function getThaiVoiceStatus(): { supported: boolean; hasThaiVoice: boolea
     supported: true,
     hasThaiVoice: Boolean(v),
     voiceName: v ? `${v.name} (${v.lang})` : '',
+    embeddedCount,
   };
 }
 
@@ -165,45 +228,96 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => {
     cachedThaiVoice = findThaiVoice();
   };
-  // Prime once
   findThaiVoice();
 }
 
 export function stopSpeaking() {
+  if (ttsTimer !== null) {
+    window.clearTimeout(ttsTimer);
+    ttsTimer = null;
+  }
+  if (sharedAudio) {
+    try {
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function speakWithWebSpeech(clean: string, rate: number) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const voice = cachedThaiVoice || findThaiVoice();
+  // Don't feed Thai text into an English-only voice like Microsoft Zira!
+  if (!voice) return;
+  cachedThaiVoice = voice;
   try {
-    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+    const needsDelay = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    if (needsDelay) {
+      window.speechSynthesis.cancel();
+    }
+    const fire = () => {
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'th-TH';
+      utter.voice = voice;
+      utter.rate = rate;
+      utter.pitch = 1.05;
+      utter.volume = 1;
+      window.speechSynthesis.speak(utter);
+    };
+    if (needsDelay) {
+      ttsTimer = window.setTimeout(fire, 60);
+    } else {
+      fire();
+    }
   } catch {
-    // ignore
+    // ignore restricted browser errors
   }
 }
 
 export function speakThai(text: string, settings?: Partial<AudioSettings>, force = false) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  if (typeof window === 'undefined') return;
   if (!force && settings && settings.voiceEnabled === false) return;
-  const clean = text
-    .replace(/\.{2,}/g, ' อะไรเอ่ย ')
-    .replace(/_{2,}/g, ' อะไรเอ่ย ')
-    .replace(/—/g, ' ')
-    .trim();
+  const clean = cleanTtsText(text);
   if (!clean) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = 'th-TH';
-    const voice = cachedThaiVoice || findThaiVoice();
-    if (voice) {
-      cachedThaiVoice = voice;
-      utter.voice = voice;
+
+  stopSpeaking();
+
+  const rate = Math.max(0.65, Math.min(1.25, settings?.speechRate ?? 0.95));
+  const relPath = AUDIO_MANIFEST[clean];
+  if (relPath) {
+    const a = getSharedAudio();
+    if (a) {
+      try {
+        a.volume = 1;
+        a.src = `${import.meta.env.BASE_URL}${relPath}`;
+        a.playbackRate = rate;
+        const p = a.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            // Autoplay blocked before user tap or file unavailable: fallback if OS Thai voice exists
+            speakWithWebSpeech(clean, rate);
+          });
+        }
+        return;
+      } catch {
+        // fall through to Web Speech
+      }
     }
-    utter.rate = settings?.speechRate ?? 0.9;
-    utter.pitch = 1.08;
-    utter.volume = 1;
-    window.speechSynthesis.speak(utter);
-  } catch {
-    // silently ignore on restricted browsers
   }
-  void voicesLoaded;
+
+  speakWithWebSpeech(clean, rate);
 }
 
 export const PRAISE_PHRASES = [

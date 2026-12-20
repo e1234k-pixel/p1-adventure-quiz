@@ -3,7 +3,7 @@ import type { AppView, AudioSettings, IslandId, MiniGameType, ProgressState, Qui
 import { getIsland, buildMockExam, shuffle } from './data/islands';
 import { loadProgress, saveProgress, resetProgress } from './data/storage';
 import { evaluateNewStickers } from './data/stickers';
-import { playPop, setBgmPlaying, speakThai } from './audio/soundEngine';
+import { playPop, setBgmPlaying, speakThai, unlockAudio } from './audio/soundEngine';
 import { TopBar } from './components/TopBar';
 import { HomeView } from './components/views/HomeView';
 import { IslandView } from './components/views/IslandView';
@@ -43,6 +43,12 @@ export function App() {
     setBgmPlaying(progress.settings.musicEnabled);
     return () => setBgmPlaying(false);
   }, [progress.settings.musicEnabled]);
+
+  useEffect(() => {
+    const onFirstTouch = () => unlockAudio();
+    window.addEventListener('pointerdown', onFirstTouch, { once: true, passive: true });
+    return () => window.removeEventListener('pointerdown', onFirstTouch);
+  }, []);
 
   const updateSettings = (patch: Partial<AudioSettings>) => {
     setProgress((prev) => ({

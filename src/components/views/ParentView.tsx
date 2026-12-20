@@ -162,10 +162,12 @@ export const ParentView: React.FC<ParentViewProps> = ({
         <div className="bg-[#F5FBFF] border-2 border-[#CBE9FA] rounded-2xl p-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs sm:text-sm text-[#1F5573]">
-              <strong>สถานะเสียงภาษาไทยในเครื่องนี้:</strong>{' '}
-              {voiceStatus.hasThaiVoice
-                ? `พร้อมใช้งาน (${voiceStatus.voiceName})`
-                : 'ไม่พบเสียง th-TH ในเบราว์เซอร์นี้ (ยังใช้เสียงเอฟเฟกต์เกมได้ปกติ แนะนำเปิดผ่าน Chrome / Safari / Edge)'}
+              <strong>สถานะเสียงอ่านภาษาไทย:</strong>{' '}
+              {voiceStatus.embeddedCount > 0
+                ? `พร้อมใช้งาน! ฝังไฟล์เสียงภาษาไทยในแอป ${voiceStatus.embeddedCount} คลิป (ใช้ได้ทุกเครื่อง แม้ไม่มีเสียงไทยในระบบ)`
+                : voiceStatus.hasThaiVoice
+                  ? `พร้อมใช้งาน (${voiceStatus.voiceName})`
+                  : 'ไม่พบเสียง th-TH ในเบราว์เซอร์นี้'}
             </div>
             <button
               onClick={() => speakThai('สวัสดีจ้า ยินดีต้อนรับสู่เกาะผจญภัยความรู้ ป.1', progress.settings, true)}
