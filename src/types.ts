@@ -1,6 +1,6 @@
-export type IslandId = 'm39' | 'm51' | 'm59' | 'm60' | 'prek09' | 't27p1';
+export type IslandId = 'm39' | 'm51' | 'm59' | 'm60' | 'prek09' | 't27p1' | 'sci1' | 'sci2';
 
-export type Subject = 'math' | 'thai';
+export type Subject = 'math' | 'thai' | 'science';
 
 export type VisualKind =
   | 'length-compare'
@@ -36,7 +36,15 @@ export type VisualKind =
   | 'thai-word-card'
   | 'thai-triyang'
   | 'thai-sentence'
-  | 'thai-blank';
+  | 'thai-blank'
+  | 'sci-plant-diagram'
+  | 'sci-body-card'
+  | 'sci-habitat'
+  | 'sci-sink-tank'
+  | 'sci-sound-wave'
+  | 'sci-rock-card'
+  | 'sci-sky-scene'
+  | 'sci-material-card';
 
 export interface QuestionVisual {
   kind: VisualKind;
@@ -89,7 +97,9 @@ export type MiniGameType =
   | 'cabinet-tap-m59'
   | 'hundred-slice-m60'
   | 'basket-sort-prek09'
-  | 'consonant-board-prek09';
+  | 'consonant-board-prek09'
+  | 'sink-float-sci1'
+  | 'material-sort-sci2';
 
 export interface StageDef {
   id: string;

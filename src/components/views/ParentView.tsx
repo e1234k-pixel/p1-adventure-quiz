@@ -104,7 +104,7 @@ export const ParentView: React.FC<ParentViewProps> = ({
         </div>
 
         <div className="space-y-3 pt-2">
-          <h3 className="font-display font-bold text-base text-[#4A3327]">ความก้าวหน้าแต่ละบท (อิงไฟล์ PDF ทั้ง 6 ชุด)</h3>
+          <h3 className="font-display font-bold text-base text-[#4A3327]">ความก้าวหน้าแต่ละบท (คณิต • ไทย • วิทย์ สสวท. ป.1)</h3>
           {ISLANDS.map((island) => {
             const done = island.stages.filter((st) => (progress.stageRecords[st.id]?.stars || 0) >= 1).length;
             const total = island.stages.length;

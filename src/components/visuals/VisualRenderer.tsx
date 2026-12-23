@@ -34,6 +34,16 @@ import {
   NumChartSliceVisual,
 } from './NumberVisuals';
 import { ThaiPicVisual, ThaiWordCardVisual } from './ThaiVisuals';
+import {
+  SciPlantDiagramVisual,
+  SciBodyCardVisual,
+  SciHabitatVisual,
+  SciSinkTankVisual,
+  SciSoundWaveVisual,
+  SciRockCardVisual,
+  SciSkySceneVisual,
+  SciMaterialCardVisual,
+} from './ScienceVisuals';
 
 export const VisualRenderer: React.FC<{ visual: QuestionVisual }> = ({ visual }) => {
   const { kind, data } = visual;
@@ -103,6 +113,22 @@ export const VisualRenderer: React.FC<{ visual: QuestionVisual }> = ({ visual })
       return <ThaiPicVisual data={data as any} />;
     case 'thai-word-card':
       return <ThaiWordCardVisual data={data as any} />;
+    case 'sci-plant-diagram':
+      return <SciPlantDiagramVisual data={data as any} />;
+    case 'sci-body-card':
+      return <SciBodyCardVisual data={data as any} />;
+    case 'sci-habitat':
+      return <SciHabitatVisual data={data as any} />;
+    case 'sci-sink-tank':
+      return <SciSinkTankVisual data={data as any} />;
+    case 'sci-sound-wave':
+      return <SciSoundWaveVisual data={data as any} />;
+    case 'sci-rock-card':
+      return <SciRockCardVisual data={data as any} />;
+    case 'sci-sky-scene':
+      return <SciSkySceneVisual data={data as any} />;
+    case 'sci-material-card':
+      return <SciMaterialCardVisual data={data as any} />;
     default:
       return null;
   }

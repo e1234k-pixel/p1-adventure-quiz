@@ -23,6 +23,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const mathIslands = ISLANDS.filter((i) => i.subject === 'math');
   const thaiIslands = ISLANDS.filter((i) => i.subject === 'thai');
+  const scienceIslands = ISLANDS.filter((i) => i.subject === 'science');
   const allMiniGames = ISLANDS.flatMap((isl) =>
     (isl.bonusGames || []).map((g) => ({ ...g, islandId: isl.id, islandName: isl.shortName, accent: isl.theme.accent, bg: isl.theme.bg, border: isl.theme.border }))
   );
@@ -133,7 +134,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={onOpenStickers}
                 className="btn-candy bg-white hover:bg-[#FFF9E6] border-2 border-[#E9CF9E] shadow-[0_5px_0_#DCC08D] text-[#5C4128] rounded-2xl px-5 py-3 font-display font-bold text-base flex items-center gap-2"
               >
-                <BookOpen className="w-5 h-5 text-[#E8739A]" /> สติกเกอร์ ({progress.unlockedStickers.length}/16)
+                <BookOpen className="w-5 h-5 text-[#E8739A]" /> สติกเกอร์ ({progress.unlockedStickers.length}/18)
               </button>
               <a
                 href="#minigames-zone"
@@ -195,6 +196,28 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {thaiIslands.map(renderCard)}
+        </div>
+      </section>
+
+      {/* Science Adventure Section */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-3 bg-white/85 border-[3px] border-[#A7E6BE] rounded-3xl p-3 sm:p-4 shadow-sm">
+          <img
+            src={`${import.meta.env.BASE_URL}images/world_science.jpg`}
+            alt="โลกวิทยาศาสตร์ สสวท. ป.1"
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#7BD09A] shrink-0"
+          />
+          <div>
+            <h2 className="font-display font-bold text-xl sm:text-2xl text-[#14532D]">
+              โลกวิทยาศาสตร์ สสวท. ป.1
+            </h2>
+            <p className="thai-text text-xs sm:text-sm text-[#2E6B47]">
+              2 เกาะใหญ่ (เล่ม 1–2) • ร่างกาย พืช-สัตว์ วัสดุ เสียง หิน ท้องฟ้า และดวงจันทร์
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {scienceIslands.map(renderCard)}
         </div>
       </section>
 

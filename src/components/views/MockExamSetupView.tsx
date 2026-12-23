@@ -4,11 +4,11 @@ import { Mascot } from '../Mascot';
 
 interface MockExamSetupViewProps {
   onBack: () => void;
-  onStart: (subject: 'all' | 'math' | 'thai', count: number, useTimer: boolean) => void;
+  onStart: (subject: 'all' | 'math' | 'thai' | 'science', count: number, useTimer: boolean) => void;
 }
 
 export const MockExamSetupView: React.FC<MockExamSetupViewProps> = ({ onBack, onStart }) => {
-  const [subject, setSubject] = useState<'all' | 'math' | 'thai'>('all');
+  const [subject, setSubject] = useState<'all' | 'math' | 'thai' | 'science'>('all');
   const [count, setCount] = useState<number>(10);
   const [useTimer, setUseTimer] = useState<boolean>(false);
 
@@ -40,11 +40,12 @@ export const MockExamSetupView: React.FC<MockExamSetupViewProps> = ({ onBack, on
         {/* Subject */}
         <div className="space-y-2">
           <label className="font-display font-bold text-base text-[#4A3327] block">1. เลือกวิชา</label>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {[
               { id: 'all', label: 'รวมทุกวิชา', emoji: '🌈' },
               { id: 'math', label: 'คณิตศาสตร์', emoji: '📐' },
               { id: 'thai', label: 'ภาษาไทย', emoji: '📚' },
+              { id: 'science', label: 'วิทยาศาสตร์', emoji: '🔬' },
             ].map((s) => (
               <button
                 key={s.id}

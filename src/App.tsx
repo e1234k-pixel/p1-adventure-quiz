@@ -20,6 +20,8 @@ import { InteractiveCabinetGame } from './components/games/InteractiveCabinetGam
 import { InteractiveHundredSlice } from './components/games/InteractiveHundredSlice';
 import { InteractiveBasketSort } from './components/games/InteractiveBasketSort';
 import { InteractiveConsonantBoard } from './components/games/InteractiveConsonantBoard';
+import { InteractiveSinkFloat } from './components/games/InteractiveSinkFloat';
+import { InteractiveMaterialSort } from './components/games/InteractiveMaterialSort';
 
 function calcStars(score: number, total: number): number {
   if (total === 0) return 0;
@@ -391,6 +393,20 @@ export function App() {
                   onBack={() => openIsland(view.islandId)}
                 />
               )}
+              {view.game === 'sink-float-sci1' && (
+                <InteractiveSinkFloat
+                  settings={progress.settings}
+                  onComplete={() => handleCompleteMiniGame('sink-float-sci1')}
+                  onBack={() => openIsland(view.islandId)}
+                />
+              )}
+              {view.game === 'material-sort-sci2' && (
+                <InteractiveMaterialSort
+                  settings={progress.settings}
+                  onComplete={() => handleCompleteMiniGame('material-sort-sci2')}
+                  onBack={() => openIsland(view.islandId)}
+                />
+              )}
             </>
           )}
 
@@ -400,7 +416,14 @@ export function App() {
               onStart={(subject, count, useTimer) => {
                 playPop(progress.settings.sfxEnabled);
                 const qs = buildMockExam(subject, count);
-                const subjLabel = subject === 'all' ? 'รวมทุกวิชา' : subject === 'math' ? 'คณิตศาสตร์' : 'ภาษาไทย';
+                const subjLabel =
+                  subject === 'all'
+                    ? 'รวมทุกวิชา'
+                    : subject === 'math'
+                      ? 'คณิตศาสตร์'
+                      : subject === 'thai'
+                        ? 'ภาษาไทย'
+                        : 'วิทยาศาสตร์';
                 setLiveStreak(0);
                 setView({
                   name: 'quiz',

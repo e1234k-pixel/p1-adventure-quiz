@@ -6,6 +6,8 @@ import { M60_STAGES } from './m60Numbers';
 import { PREK09_STAGES } from './prek09Thai';
 import { T27_PART_A } from './t27p1PartA';
 import { T27_PART_B } from './t27p1PartB';
+import { SCI1_STAGES } from './sci1Living';
+import { SCI2_STAGES } from './sci2Physical';
 
 export const ISLANDS: IslandDef[] = [
   {
@@ -356,6 +358,124 @@ export const ISLANDS: IslandDef[] = [
       },
     ],
   },
+  {
+    id: 'sci1',
+    subject: 'science',
+    order: 7,
+    name: 'ป่านักวิทย์ & สิ่งมีชีวิต',
+    shortName: 'วิทย์ ป.1 เล่ม 1',
+    pdfTitle: 'วิทยาศาสตร์และเทคโนโลยี ป.1 เล่ม 1 (สสวท.)',
+    description: 'ทักษะนักวิทย์ จม-ลอย ร่างกายและหน้าที่ ส่วนของพืช-สัตว์ แหล่งที่อยู่',
+    emoji: '🌻',
+    theme: {
+      bg: '#E8FAEE',
+      card: '#FFFFFF',
+      border: '#8EDB9F',
+      shadow: '#60BF77',
+      accent: '#238F4D',
+      pill: '#D7F5DF',
+      text: '#14532D',
+    },
+    stages: SCI1_STAGES,
+    studyCards: [
+      {
+        title: 'ทักษะนักวิทยาศาสตร์ (หน่วยที่ 1)',
+        color: '#DCF7EE',
+        emoji: '🔍',
+        bullets: [
+          'การสังเกต = ใช้ตา หู จมูก ลิ้น ผิวหนังสำรวจสิ่งต่าง ๆ',
+          'การพยากรณ์ = ทายผลล่วงหน้าก่อนทดลอง (เช่น ทายว่าจมหรือลอย)',
+          'การจำแนกประเภท = แยกสิ่งของเป็นกลุ่มตามเกณฑ์ที่เหมือนกัน',
+        ],
+        speak: 'ทักษะนักวิทยาศาสตร์ที่ควรจำ คือ การสังเกต การพยากรณ์ และการจำแนกประเภทจ้า',
+      },
+      {
+        title: 'ส่วนของร่างกาย & การดูแล (ว 1.2)',
+        color: '#FFE5EE',
+        emoji: '👀',
+        bullets: [
+          'ตา (มองเห็น) • หู (ฟังเสียง) • จมูก (หายใจ/ดมกลิ่น) • ลิ้น (รับรส) • ผิวหนัง (รับสัมผัส)',
+          'อ่านหนังสือในที่มีแสงพอเหมาะ ไม่แหย่หู ล้างมือก่อนกิน แปรงฟันเช้า-ก่อนนอน',
+        ],
+      },
+      {
+        title: 'พืช สัตว์ และแหล่งอาศัย (ว 1.1)',
+        color: '#FFF4CC',
+        emoji: '🌳',
+        bullets: [
+          'พืช: ราก (ดูดน้ำ) • ลำต้น (ชู/ลำเลียง) • ใบ (สร้างอาหาร) • ดอก (สืบพันธุ์) • ผล (หุ้มเมล็ด)',
+          'แหล่งที่อยู่ที่ดีมี 4 ด้าน: ที่อยู่อาศัย, แหล่งอาหาร, แหล่งหลบภัย, แหล่งสืบพันธุ์เลี้ยงลูกอ่อน',
+        ],
+      },
+    ],
+    bonusGames: [
+      {
+        id: 'sink-float-sci1',
+        title: 'ทดลองจมหรือลอย!',
+        desc: 'อิงกิจกรรมจริง สสวท. ป.1 เล่ม 1 ทายแล้วดูของตกลงถังน้ำ!',
+        emoji: '💧',
+      },
+    ],
+  },
+  {
+    id: 'sci2',
+    subject: 'science',
+    order: 8,
+    name: 'เมืองวัสดุ เสียง หิน & ท้องฟ้า',
+    shortName: 'วิทย์ ป.1 เล่ม 2',
+    pdfTitle: 'วิทยาศาสตร์และเทคโนโลยี ป.1 เล่ม 2 (สสวท.)',
+    description: 'วัสดุและสมบัติ เสียงสั่นสะเทือนทุกทิศทาง หิน ท้องฟ้ากลางวัน-กลางคืน',
+    emoji: '🌙',
+    theme: {
+      bg: '#EBF2FF',
+      card: '#FFFFFF',
+      border: '#9BBDF5',
+      shadow: '#6E9BE3',
+      accent: '#3064C9',
+      pill: '#DAE7FF',
+      text: '#1D3C7A',
+    },
+    stages: SCI2_STAGES,
+    studyCards: [
+      {
+        title: 'วัสดุรอบตัว & สมบัติ (ว 2.1)',
+        color: '#FFF4CC',
+        emoji: '🧸',
+        bullets: [
+          'ไม้ (แข็ง) • ผ้า (นุ่ม ซับน้ำ) • ยาง (ยืดหยุ่น) • โลหะ (แข็ง มันวาว) • แก้ว (ใส แตกง่าย) • พลาสติก (เบา กันน้ำ)',
+          'ของบางชิ้นทำจากวัสดุหลายชนิด เช่น ดินสอ และกรรไกร',
+        ],
+      },
+      {
+        title: 'เสียงรอบตัว (ว 2.3)',
+        color: '#FFE6DF',
+        emoji: '🥁',
+        bullets: [
+          'เสียงเกิดจากการ "สั่นสะเทือน" ของวัตถุ (ดีด สี ตี เป่า)',
+          'เสียงเคลื่อนที่ออกจากแหล่งกำเนิดไป "ทุกทิศทาง"!',
+        ],
+        speak: 'เสียงเกิดจากการสั่นสะเทือนของวัตถุ และเดินทางออกไปทุกทิศทางเลยจ้า',
+      },
+      {
+        title: 'หิน และท้องฟ้ากับดาว (ว 3.1–3.2)',
+        color: '#E6E9FF',
+        emoji: '🌙',
+        bullets: [
+          'หินมีลักษณะเฉพาะตัว: สี ลวดลาย เนื้อหิน ผิว รูปร่าง น้ำหนัก ความแข็ง',
+          'กลางวันเห็นดวงอาทิตย์ (และบางวันเห็นดวงจันทร์จาง ๆ ด้วย!)',
+          'มองไม่เห็นดาวส่วนใหญ่ตอนกลางวัน เพราะแสงดวงอาทิตย์สว่างจ้ากลบแสงดาว',
+        ],
+      },
+    ],
+    bonusGames: [
+      {
+        id: 'material-sort-sci2',
+        title: 'จัดของตามวัสดุ',
+        desc: 'แยกของใช้ 8 ชิ้นลงกล่อง ไม้ ผ้า โลหะ แก้ว ยาง พลาสติก!',
+        emoji: '📦',
+      },
+    ],
+  },
 ];
 
 export function getIsland(id: string): IslandDef | undefined {
@@ -375,7 +495,7 @@ export function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-export function buildMockExam(subject: 'all' | 'math' | 'thai', count: number) {
+export function buildMockExam(subject: 'all' | 'math' | 'thai' | 'science', count: number) {
   const pool = ISLANDS.filter((i) => subject === 'all' || i.subject === subject).flatMap((i) =>
     i.stages.flatMap((s) => s.questions)
   );
