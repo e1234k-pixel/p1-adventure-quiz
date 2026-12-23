@@ -1,12 +1,13 @@
 import React from 'react';
-import { Star, Trophy, Sparkles, BookOpen, Play } from 'lucide-react';
+import { Star, Trophy, Sparkles, BookOpen, Play, Gamepad2 } from 'lucide-react';
 import { ISLANDS } from '../../data/islands';
-import type { IslandDef, IslandId, ProgressState } from '../../types';
+import type { IslandDef, IslandId, MiniGameType, ProgressState } from '../../types';
 import { Mascot } from '../Mascot';
 
 interface HomeViewProps {
   progress: ProgressState;
   onSelectIsland: (id: IslandId) => void;
+  onOpenMiniGame: (game: MiniGameType, islandId: IslandId, title: string) => void;
   onOpenMock: () => void;
   onOpenStickers: () => void;
   onTapMascot: () => void;
@@ -15,12 +16,17 @@ interface HomeViewProps {
 export const HomeView: React.FC<HomeViewProps> = ({
   progress,
   onSelectIsland,
+  onOpenMiniGame,
   onOpenMock,
   onOpenStickers,
   onTapMascot,
 }) => {
   const mathIslands = ISLANDS.filter((i) => i.subject === 'math');
   const thaiIslands = ISLANDS.filter((i) => i.subject === 'thai');
+  const allMiniGames = ISLANDS.flatMap((isl) =>
+    (isl.bonusGames || []).map((g) => ({ ...g, islandId: isl.id, islandName: isl.shortName, accent: isl.theme.accent, bg: isl.theme.bg, border: isl.theme.border }))
+  );
+  const doneMiniCount = allMiniGames.filter((g) => progress.miniGamesCompleted.includes(g.id)).length;
 
   const getIslandStars = (island: IslandDef) => {
     const earned = island.stages.reduce(
@@ -58,6 +64,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 ด่าน {island.order} • {island.stages.length} บท • {totalQ} ข้อ
               </span>
+              {island.bonusGames && island.bonusGames.length > 0 && (
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF0B8] text-[#6A4700] border border-[#ECC356]">
+                  🎮 {island.bonusGames.length} มินิเกม
+                </span>
+              )}
             </div>
             <h3
               className="font-display font-bold text-lg sm:text-xl leading-snug"
@@ -124,6 +135,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <BookOpen className="w-5 h-5 text-[#E8739A]" /> สติกเกอร์ ({progress.unlockedStickers.length}/16)
               </button>
+              <a
+                href="#minigames-zone"
+                className="btn-candy bg-[#5AB9EA] hover:bg-[#49A8DA] border-2 border-[#2E8BC0] shadow-[0_5px_0_#216F9C] text-white rounded-2xl px-5 py-3 font-display font-bold text-base flex items-center gap-2"
+              >
+                <Gamepad2 className="w-5 h-5" /> มินิเกม ({doneMiniCount}/{allMiniGames.length})
+              </a>
             </div>
           </div>
 
@@ -178,6 +195,75 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {thaiIslands.map(renderCard)}
+        </div>
+      </section>
+
+      {/* Mini-Games Arcade Zone — directly accessible from Home! */}
+      <section id="minigames-zone" className="scroll-mt-24 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#FFF3C4] via-[#FFE9EF] to-[#E3F5FF] border-[3px] border-[#F4CA64] rounded-3xl p-4 shadow-[0_6px_0_#E5B74B]">
+          <div className="flex items-center gap-3">
+            <div className="w-14 h-14 bg-white rounded-2xl border-2 border-[#F4CA64] flex items-center justify-center text-3xl shrink-0 shadow-sm">
+              🎮
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#6A4000]">
+                โซนมินิเกมหรรษา ({allMiniGames.length} เกม)
+              </h2>
+              <p className="thai-text text-xs sm:text-sm text-[#7A5520]">
+                เล่นจบ 2 เกมขึ้นไป รับสติกเกอร์ “นักเล่นเกมสร้างสรรค์” ทันที! (ได้ +2 ⭐ ต่อเกม)
+              </p>
+            </div>
+          </div>
+          <span className="bg-white/95 border-2 border-[#F0C858] text-[#6A4700] font-display font-bold text-sm px-4 py-1.5 rounded-full">
+            เล่นแล้ว {doneMiniCount} / {allMiniGames.length} เกม
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {allMiniGames.map((g) => {
+            const cleared = progress.miniGamesCompleted.includes(g.id);
+            return (
+              <button
+                key={g.id}
+                onClick={() => onOpenMiniGame(g.id, g.islandId, g.title)}
+                className="btn-candy bg-white border-[3px] rounded-[26px] p-4 text-left flex flex-col justify-between gap-2.5 shadow-[0_6px_0_#E3CFAF]"
+                style={{ borderColor: cleared ? '#62C785' : g.border }}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className="w-13 h-13 rounded-2xl flex items-center justify-center text-3xl shrink-0 border-2 border-white shadow-sm"
+                    style={{ background: g.bg }}
+                  >
+                    {g.emoji}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[11px] font-bold text-[#7A6150]">{g.islandName}</span>
+                    <h3 className="font-display font-bold text-base text-[#3B2A22] leading-snug">
+                      {g.title}
+                    </h3>
+                    <p className="thai-text text-xs text-[#6B5346] mt-0.5 line-clamp-2">{g.desc}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  {cleared ? (
+                    <span className="text-xs font-bold bg-[#DFF8E5] text-[#176132] px-2.5 py-1 rounded-full">
+                      เล่นแล้ว ✓ (+2 ⭐)
+                    </span>
+                  ) : (
+                    <span className="text-xs font-bold bg-[#FFF4CC] text-[#7A5200] px-2.5 py-1 rounded-full">
+                      รับ +2 ⭐
+                    </span>
+                  )}
+                  <span
+                    className="inline-flex items-center gap-1 text-white font-display font-bold text-xs px-3 py-1.5 rounded-full"
+                    style={{ background: g.accent }}
+                  >
+                    <Play className="w-3 h-3 fill-white" /> {cleared ? 'เล่นซ้ำ' : 'เล่นเลย'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 

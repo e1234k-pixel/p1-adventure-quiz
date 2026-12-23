@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { ArrowLeft, Lock, Gamepad2 } from 'lucide-react';
 import { STICKERS } from '../../data/stickers';
 import type { ProgressState } from '../../types';
 import { Mascot } from '../Mascot';
@@ -7,7 +7,8 @@ import { Mascot } from '../Mascot';
 export const StickerAlbumView: React.FC<{
   progress: ProgressState;
   onBack: () => void;
-}> = ({ progress, onBack }) => {
+  onGoMiniGames?: () => void;
+}> = ({ progress, onBack, onGoMiniGames }) => {
   const unlocked = progress.unlockedStickers.length;
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-5 pb-12 space-y-5">
@@ -54,6 +55,21 @@ export const StickerAlbumView: React.FC<{
                 </div>
                 <h3 className="font-display font-bold text-sm text-[#3B2A22] mt-1">{s.title}</h3>
                 <p className="thai-text text-[11px] text-[#6B5346]">{s.desc}</p>
+                {s.id === 'minigame-fan' && !has && (
+                  <div className="mt-1 flex flex-col items-center gap-1.5">
+                    <span className="text-[11px] font-bold bg-white/90 text-[#1D5575] px-2.5 py-0.5 rounded-full border border-[#BBDDF2]">
+                      เล่นแล้ว {progress.miniGamesCompleted.length} / 2 เกม
+                    </span>
+                    {onGoMiniGames && (
+                      <button
+                        onClick={onGoMiniGames}
+                        className="btn-candy bg-[#5AB9EA] border-2 border-[#2E8BC0] shadow-[0_3px_0_#216F9C] text-white text-[11px] font-display font-bold px-3 py-1 rounded-full inline-flex items-center gap-1"
+                      >
+                        <Gamepad2 className="w-3.5 h-3.5" /> ไปเล่นมินิเกม
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

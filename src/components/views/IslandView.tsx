@@ -91,9 +91,13 @@ export const IslandView: React.FC<IslandViewProps> = ({
                     {g.emoji}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-display font-bold text-base text-[#5E3E00] flex items-center gap-1.5">
+                    <div className="font-display font-bold text-base text-[#5E3E00] flex items-center gap-1.5 flex-wrap">
                       {g.title}
-                      {cleared && <span className="text-xs bg-[#DFF8E5] text-[#176132] px-2 py-0.5 rounded-full">เล่นแล้ว ✓</span>}
+                      {cleared ? (
+                        <span className="text-xs bg-[#DFF8E5] text-[#176132] px-2 py-0.5 rounded-full">เล่นแล้ว ✓</span>
+                      ) : (
+                        <span className="text-xs bg-[#FFF0B8] text-[#7A5200] px-2 py-0.5 rounded-full">+2 ⭐</span>
+                      )}
                     </div>
                     <p className="thai-text text-xs text-[#6B5346] mt-0.5">{g.desc}</p>
                   </div>

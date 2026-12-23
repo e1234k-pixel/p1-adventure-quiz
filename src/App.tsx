@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import type { AppView, AudioSettings, IslandId, MiniGameType, ProgressState, QuizQuestion, StageDef } from './types';
 import { getIsland, buildMockExam, shuffle } from './data/islands';
 import { loadProgress, saveProgress, resetProgress } from './data/storage';
-import { evaluateNewStickers } from './data/stickers';
-import { playPop, setBgmPlaying, speakThai, unlockAudio } from './audio/soundEngine';
+import { evaluateNewStickers, STICKERS } from './data/stickers';
+import { playPop, playStickerUnlock, setBgmPlaying, speakThai, unlockAudio } from './audio/soundEngine';
 import { TopBar } from './components/TopBar';
 import { HomeView } from './components/views/HomeView';
 import { IslandView } from './components/views/IslandView';
@@ -31,9 +31,17 @@ function calcStars(score: number, total: number): number {
 }
 
 export function App() {
-  const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
+  const [progress, setProgress] = useState<ProgressState>(() => {
+    const loaded = loadProgress();
+    const missed = evaluateNewStickers(loaded);
+    if (missed.length > 0) {
+      return { ...loaded, unlockedStickers: [...loaded.unlockedStickers, ...missed] };
+    }
+    return loaded;
+  });
   const [view, setView] = useState<AppView>({ name: 'home' });
   const [liveStreak, setLiveStreak] = useState(0);
+  const [rewardToast, setRewardToast] = useState<{ text: string; stickerNames: string[] } | null>(null);
 
   useEffect(() => {
     saveProgress(progress);
@@ -150,18 +158,26 @@ export function App() {
   };
 
   const handleCompleteMiniGame = (gameId: MiniGameType) => {
-    setProgress((prev) => {
-      if (prev.miniGamesCompleted.includes(gameId)) return prev;
-      const next: ProgressState = {
-        ...prev,
-        totalStars: prev.totalStars + 2,
-        miniGamesCompleted: [...prev.miniGamesCompleted, gameId],
-        unlockedStickers: [...prev.unlockedStickers],
-      };
-      const unlocked = evaluateNewStickers(next);
-      next.unlockedStickers = [...next.unlockedStickers, ...unlocked];
-      return next;
+    if (progress.miniGamesCompleted.includes(gameId)) return;
+    const next: ProgressState = {
+      ...progress,
+      totalStars: progress.totalStars + 2,
+      miniGamesCompleted: [...progress.miniGamesCompleted, gameId],
+      unlockedStickers: [...progress.unlockedStickers],
+    };
+    const unlocked = evaluateNewStickers(next);
+    next.unlockedStickers = [...next.unlockedStickers, ...unlocked];
+    setProgress(next);
+
+    const stickerNames = STICKERS.filter((s) => unlocked.includes(s.id)).map((s) => `${s.emoji} ${s.title}`);
+    if (unlocked.length > 0) {
+      playStickerUnlock(progress.settings.sfxEnabled);
+    }
+    setRewardToast({
+      text: 'จบมินิเกมแล้ว! รับ +2 ⭐',
+      stickerNames,
     });
+    window.setTimeout(() => setRewardToast(null), 4800);
   };
 
   const goHome = () => {
@@ -210,6 +226,11 @@ export function App() {
             <HomeView
               progress={progress}
               onSelectIsland={openIsland}
+              onOpenMiniGame={(game, islandId, title) => {
+                playPop(progress.settings.sfxEnabled);
+                setView({ name: 'minigame', game, islandId, title });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               onOpenMock={() => {
                 playPop(progress.settings.sfxEnabled);
                 setView({ name: 'mock-setup' });
@@ -366,6 +387,7 @@ export function App() {
               {view.game === 'consonant-board-prek09' && (
                 <InteractiveConsonantBoard
                   settings={progress.settings}
+                  onComplete={() => handleCompleteMiniGame('consonant-board-prek09')}
                   onBack={() => openIsland(view.islandId)}
                 />
               )}
@@ -394,7 +416,17 @@ export function App() {
           )}
 
           {view.name === 'stickers' && (
-            <StickerAlbumView progress={progress} onBack={goHome} />
+            <StickerAlbumView
+              progress={progress}
+              onBack={goHome}
+              onGoMiniGames={() => {
+                playPop(progress.settings.sfxEnabled);
+                setView({ name: 'home' });
+                window.setTimeout(() => {
+                  document.getElementById('minigames-zone')?.scrollIntoView({ behavior: 'smooth' });
+                }, 80);
+              }}
+            />
           )}
 
           {view.name === 'parent' && (
@@ -407,6 +439,24 @@ export function App() {
           )}
         </main>
       </div>
+
+      {/* Reward & Sticker Unlock Toast for Mini-Games */}
+      {rewardToast && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 w-full max-w-md pointer-events-none">
+          <div className="pointer-events-auto bg-[#FFF9E6] border-[3px] border-[#EAB330] shadow-[0_8px_0_#C8901D,0_14px_30px_rgba(60,40,10,0.2)] rounded-3xl px-5 py-3.5 text-center animate-pop-in">
+            <div className="font-display font-bold text-lg text-[#6A4000]">
+              🎉 {rewardToast.text}
+            </div>
+            {rewardToast.stickerNames.length > 0 && (
+              <div className="mt-1 flex flex-wrap justify-center gap-1.5">
+                <span className="thai-text text-xs font-bold text-[#8C2047] bg-[#FFE3EC] px-2.5 py-1 rounded-full">
+                  ปลดล็อกสติกเกอร์ใหม่: {rewardToast.stickerNames.join(' • ')}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

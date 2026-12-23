@@ -13,10 +13,14 @@ const CLS_STYLE: Record<ThaiClass, { label: string; bg: string; border: string; 
 export const InteractiveConsonantBoard: React.FC<{
   settings: AudioSettings;
   onBack?: () => void;
-}> = ({ settings, onBack }) => {
+  onComplete?: () => void;
+}> = ({ settings, onBack, onComplete }) => {
   const [filter, setFilter] = useState<'all' | ThaiClass>('all');
   const [selected, setSelected] = useState<ThaiConsonantInfo | null>(THAI_44_CONSONANTS[0]);
+  const [tapped, setTapped] = useState<string[]>([]);
+  const [completed, setCompleted] = useState(false);
 
+  const GOAL = 5;
   const list = filter === 'all' ? THAI_44_CONSONANTS : THAI_44_CONSONANTS.filter((c) => c.cls === filter);
 
   const handleTap = (c: ThaiConsonantInfo) => {
@@ -27,6 +31,14 @@ export const InteractiveConsonantBoard: React.FC<{
       settings,
       true
     );
+    if (onComplete && !tapped.includes(c.ch)) {
+      const next = [...tapped, c.ch];
+      setTapped(next);
+      if (!completed && next.length >= GOAL) {
+        setCompleted(true);
+        onComplete();
+      }
+    }
   };
 
   return (
@@ -40,6 +52,13 @@ export const InteractiveConsonantBoard: React.FC<{
             <p className="thai-text text-xs sm:text-sm text-[#6B5346]">
               แตะตัวไหนก็ได้เพื่อฟังเสียง และดูว่าอยู่อักษรหมู่ไหน! (จาก Pre-K09)
             </p>
+            {onComplete && (
+              <div className="mt-1.5 inline-flex items-center gap-2 bg-[#FFF4CC] border-2 border-[#F0C858] text-[#6A4700] text-xs font-bold px-3 py-1 rounded-full">
+                {completed
+                  ? `🎉 เก่งมาก! สำรวจครบ ${GOAL} ตัวแล้ว (+2 ⭐)`
+                  : `🎯 ภารกิจ: แตะฟังเสียงพยัญชนะ ${tapped.length} / ${GOAL} ตัว`}
+              </div>
+            )}
           </div>
           {onBack && (
             <button
